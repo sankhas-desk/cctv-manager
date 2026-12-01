@@ -44,7 +44,7 @@
     <!-- version pill + live dot -->
     <g class="rise d3">
       <rect x="52" y="146" width="74" height="28" rx="14" fill="#e31e24"/>
-      <text x="89" y="165" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">v2.2</text>
+      <text x="89" y="165" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">v2.3</text>
       <circle class="live" cx="150" cy="160" r="5" fill="#1e9e57"/>
       <text x="162" y="165" font-size="13" fill="#a8abb0">live on GitHub Pages</text>
     </g>
