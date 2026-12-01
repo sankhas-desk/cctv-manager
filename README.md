@@ -4,7 +4,7 @@
 
 <br>
 
-![Version](https://img.shields.io/badge/version-2.2-e31e24?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.3-e31e24?style=for-the-badge)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-ffca28?style=for-the-badge&logo=firebase&logoColor=black)
 ![Hosted on](https://img.shields.io/badge/hosted%20on-GitHub%20Pages-0a0a0a?style=for-the-badge&logo=github)
 ![Single file](https://img.shields.io/badge/app-one%20index.html-1e9e57?style=for-the-badge)
@@ -39,6 +39,7 @@ No build step, no server. It is one `index.html` talking to Firebase.
 | Add or disable team members | ✅ | |
 | Export CSV report | ✅ | |
 | Daily progress meter (red → orange → green) | ✅ | ✅ |
+| **Welcome screen** (good morning / afternoon / evening) and a **digital clock** in the header | ✅ | ✅ |
 
 ---
 
@@ -268,7 +269,7 @@ Publish rules for the `users`, `tasks` and `dailyMileage` collections. The full 
 Each feature release bumps the version (1.8 → 1.9 → 2.0 …) and a small fix adds a third digit (**1.9.1**). The current version is set in one place:
 
 ```js
-const APP_VERSION = '2.2';   // inside index.html
+const APP_VERSION = '2.3';   // inside index.html
 ```
 
 It shows on the login screen and in the footer.
@@ -296,8 +297,8 @@ python -m http.server 8000
 **Tag a release:**
 
 ```bash
-git tag -a v2.2 -m "Version 2.2"
-git push origin v2.2
+git tag -a v2.3 -m "Version 2.3"
+git push origin v2.3
 ```
 
 **Roll back a bad release:**
@@ -329,6 +330,6 @@ See [`CHANGELOG.md`](CHANGELOG.md) for the full history.
 © Pentech Technologies. All rights reserved.
 Designed and Developed by Sankha Mudhitha
 
-<sub>Pentech CCTV Service Manager · v2.2</sub>
+<sub>Pentech CCTV Service Manager · v2.3</sub>
 
 </div>
