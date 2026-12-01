@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pentech CCTV Service Manager | Version 2.2 -->
+<!-- Pentech CCTV Service Manager | Version 2.3 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -285,11 +285,47 @@
   }
   #toast.show{opacity:1;transform:translate(-50%,0)}
 
+
+  /* ---------- Welcome splash ---------- */
+  #splash{
+    position:fixed;inset:0;z-index:10000;background:var(--red);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;cursor:pointer;
+    transition:opacity .6s ease,visibility .6s ease;
+  }
+  #splash.out{opacity:0;visibility:hidden;pointer-events:none}
+  #splash img{width:92px;height:92px;border-radius:50%;background:#fff;margin-bottom:22px;
+    animation:splashPop .7s ease both}
+  #splash h1{margin:0;font-size:clamp(30px,7vw,54px);font-weight:700;letter-spacing:.3px;
+    animation:splashUp .8s .15s ease both}
+  #splash p{margin:10px 0 0;font-size:clamp(14px,3.2vw,18px);opacity:.9;
+    animation:splashUp .8s .3s ease both}
+  @keyframes splashUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes splashPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#splash img,#splash h1,#splash p{animation:none}}
+
+  /* ---------- Header clock ---------- */
+  .head-right{display:flex;align-items:center;gap:14px}
+  .clock{text-align:right;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .clock b{display:block;font-size:18px;font-weight:600;letter-spacing:.5px}
+  .clock small{display:block;color:#a8abb0;font-size:11.5px}
+  @media (max-width:560px){
+    .clock b{font-size:15px}
+    .clock small{display:none}
+    .head-right{gap:8px}
+  }
   /* ---------- Christmas snow ---------- */
   #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 </style>
 </head>
 <body>
+
+<!-- WELCOME SPLASH -->
+<div id="splash" role="status" aria-live="polite">
+  <img src="logo.png" alt="">
+  <h1 id="splashGreeting">Hello</h1>
+  <p>Pentech CCTV Service Manager</p>
+</div>
 
 <!-- LOGIN -->
 <main id="loginView" class="hidden">
@@ -316,7 +352,10 @@
       <img src="logo.png" alt="Logo">
       <div><b>Pentech CCTV Service Manager</b><small id="who"></small></div>
     </div>
-    <button class="grey" id="logoutBtn">Logout</button>
+    <div class="head-right">
+      <div class="clock" aria-label="Current time"><b id="clockTime">--:--:--</b><small id="clockDate"></small></div>
+      <button class="grey" id="logoutBtn">Logout</button>
+    </div>
   </header>
   <div class="layout">
   <!-- CALENDAR (side panel on wide screens, collapsible on phones) -->
@@ -517,7 +556,7 @@ const firebaseConfig = {
   };
 /* ============================================= */
 
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 document.querySelectorAll('.appVer').forEach(e => e.textContent = APP_VERSION);
 
 const app  = initializeApp(firebaseConfig);
@@ -1190,6 +1229,31 @@ $('exportBtn').onclick = async () => {
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = `cctv-records_${from}_to_${to}.csv`; a.click();
 };
+</script>
+<script>
+/* Welcome splash (greeting by time of day) + header digital clock */
+(function () {
+  var now = new Date(), h = now.getHours();
+  var g = h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('splashGreeting').textContent = g;
+
+  var splash = document.getElementById('splash'), closed = false;
+  function closeSplash() {
+    if (closed) return; closed = true;
+    splash.classList.add('out');
+    setTimeout(function () { splash.remove(); }, 800);
+  }
+  splash.addEventListener('click', closeSplash);
+  setTimeout(closeSplash, 2400);
+
+  var t = document.getElementById('clockTime'), d = document.getElementById('clockDate');
+  function tick() {
+    var n = new Date();
+    t.textContent = n.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    d.textContent = n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  tick(); setInterval(tick, 1000);
+})();
 </script>
 <canvas id="snow" aria-hidden="true"></canvas>
 <script>
