@@ -2,6 +2,14 @@
 
 All notable changes to Service Manager. Newest first.
 
+## [2.3] - 2026-12-01
+### Added
+- **Welcome screen.** On opening the app, a red full-screen splash with white text says **Good morning / Good afternoon / Good evening** (by the device time) for about 2 seconds, then fades into the app. Tap it to skip.
+- **Digital clock** in the header (time with seconds, plus the date on wider screens).
+
+### Requires
+- Nothing. No new fields or rules.
+
 ## [2.2] - 2026-11-23
 ### Added
 - **"Job successfully created" message.** A green confirmation appears at the top of the screen every time the admin posts jobs (it also confirms invoices and reschedules).
