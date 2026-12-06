@@ -2,6 +2,19 @@
 
 All notable changes to Service Manager. Newest first.
 
+## [2.4] - 2026-12-06
+### Added
+- **Separate job details when posting.** The admin's *Add jobs* form now has its own spaces for **Customer Name**, **Location**, **Phone Number** and **Work Description**, instead of a single title/notes box. Location and customer name are required; phone and work description are optional. The same four fields appear when editing a job.
+- **Job search for admin and workers.** A search box sits above the job list. Typing filters the jobs on screen by customer name, location, phone, work description, job title and assigned/attending workers. It works on any selected date.
+
+### Changed
+- Job cards, the calendar "posted/completed" lists and the *Non invoiced jobs* section now show the **customer name** as the heading (falling back to the old title for older jobs) and show the **work description**.
+- The CSV export's job columns are now: Date, **Customer Name, Location, Phone, Work Description**, Status, Cannot Access, Access Issue, Access Reported By, Work Done, Attended By, Submitted By, Completed At, Invoiced, Invoice No.
+
+### Requires
+- No new collections or rules. Admin and worker accounts write/read the new job fields `customerName`, `location` and `workDescription` on `tasks`. If your `firestore.rules` limit which `tasks` fields a user may read or an admin may write, add these three fields. Workers only read them, which the existing rules already allow.
+- Older jobs posted before 2.4 keep working: the app reads `title`/`address`/`notes` when the new fields are missing.
+
 ## [2.3] - 2026-12-01
 ### Added
 - **Welcome screen.** On opening the app, a red full-screen splash with white text says **Good morning / Good afternoon / Good evening** (by the device time) for about 2 seconds, then fades into the app. Tap it to skip.
@@ -62,7 +75,7 @@ All notable changes to Service Manager. Newest first.
 
 ## [1.8] - 2026-11-18
 ### Added
-- Admin must enter the job address when posting a job (also required when editing). Address shows on job cards as a Google Maps link.
+- Admin must enter the job address when posting a job (also required when editing). Address shows on job cards as typed text.
 - Vehicle mileage section at the bottom of the page: start km / end km per day.
 - Monthly kilometre total, with a day-by-day running total.
   - Workers see their own km; admin sees every worker, per-worker totals and the combined total.
