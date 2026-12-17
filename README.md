@@ -4,7 +4,7 @@
 
 <br>
 
-![Version](https://img.shields.io/badge/version-2.4-e31e24?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.5-e31e24?style=for-the-badge)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-ffca28?style=for-the-badge&logo=firebase&logoColor=black)
 ![Hosted on](https://img.shields.io/badge/hosted%20on-GitHub%20Pages-0a0a0a?style=for-the-badge&logo=github)
 ![Single file](https://img.shields.io/badge/app-one%20index.html-1e9e57?style=for-the-badge)
@@ -33,7 +33,7 @@ No build step, no server. It is one `index.html` talking to Firebase.
 | **Reschedule** a job (including "cannot access" jobs) to a new date | ✅ | |
 | **Calendar**: pick a day to see the jobs posted and completed | ✅ | ✅ |
 | **Non invoiced jobs** list (completed, no invoice yet) | ✅ | |
-| Mark jobs as invoiced (invoice number) | ✅ | |
+| Mark jobs as invoiced (invoice number), tick **in warranty**, add other details | ✅ | |
 | Enter the vehicle's **start km** (morning) / **end km** (evening), **today only** | correct any day | ✅ |
 | See kilometres driven this month | ✅ | ✅ |
 | Add or disable team members | ✅ | |
@@ -65,7 +65,7 @@ sequenceDiagram
     alt Site reachable
         W->>S: Report work done + who attended
         S-->>A: Job turns green
-        A->>S: Mark invoiced (invoice number)
+        A->>S: Mark invoiced (invoice number, warranty tick, details)
     else Cannot access (roadblock, locked gate...)
         W->>S: Tick "Cannot access workplace" and describe the problem
         S-->>A: Job flagged red with the reason (stays pending)
@@ -241,6 +241,7 @@ Publish rules for the `users`, `tasks` and `dailyMileage` collections. The full 
 | `workDone`, `attendedBy` | the worker's report |
 | `completedAt`, `completedBy`, `completedByName` | who finished it and when |
 | `invoiced`, `invoiceNo`, `invoicedAt`, `invoicedBy` | invoice tracking |
+| `warranty`, `invoiceNote` | `true` when the work was within the warranty period, and any other details the admin typed when marking it invoiced |
 | `createdAt`, `createdBy`, `expireAt` | housekeeping (`expireAt` is only used if you enable Firestore TTL) |
 
 **`dailyMileage/{YYYY-MM-DD}`**, one shared record per day
@@ -261,7 +262,7 @@ Publish rules for the `users`, `tasks` and `dailyMileage` collections. The full 
 Each feature release bumps the version (1.8 → 1.9 → 2.0 …) and a small fix adds a third digit (**1.9.1**). The current version is set in one place:
 
 ```js
-const APP_VERSION = '2.4';   // inside index.html
+const APP_VERSION = '2.5';   // inside index.html
 ```
 
 It shows on the login screen and in the footer.
@@ -290,8 +291,8 @@ python -m http.server 8000
 **Tag a release:**
 
 ```bash
-git tag -a v2.4 -m "Version 2.4"
-git push origin v2.4
+git tag -a v2.5 -m "Version 2.5"
+git push origin v2.5
 ```
 
 **Roll back a bad release:**
@@ -320,6 +321,6 @@ See [`CHANGELOG.md`](CHANGELOG.md) for the full history.
 © Pentech Technologies. All rights reserved.
 Designed and Developed by Sankha Mudhitha
 
-<sub>Pentech CCTV Service Manager · v2.4</sub>
+<sub>Pentech CCTV Service Manager · v2.5</sub>
 
 </div>
