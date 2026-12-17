@@ -551,7 +551,7 @@
 
     <!-- admin: invoice -->
     <div id="invoiceFields" class="hidden">
-      <label><b>Invoice number</b></label>
+      <label><b>Invoice number</b> <span id="mInvHint" class="hidden" style="font-weight:400">(optional for warranty work)</span></label>
       <input id="mInvNo" placeholder="e.g. INV-1042">
       <div class="checks warranty-toggle">
         <label><input type="checkbox" id="mWarranty">This work was done within the warranty period</label>
@@ -913,7 +913,7 @@ function renderTasks() {
         <div class="meta">Attended: ${esc((t.attendedBy || []).join(', '))}<br>
         Submitted by ${esc(t.completedByName)} • ${t.completedAt ? t.completedAt.toDate().toLocaleString() : ''}</div>` : ''}
       ${isAdmin && isDone && t.invoiced ? `
-        <div class="meta"><b style="color:var(--ink)">Invoice no:</b> ${esc(t.invoiceNo)}${t.invoicedAt ? ' • ' + t.invoicedAt.toDate().toLocaleString() : ''}</div>
+        <div class="meta"><b style="color:var(--ink)">Invoice no:</b> ${t.invoiceNo ? esc(t.invoiceNo) : '<i>none (warranty work)</i>'}${t.invoicedAt ? ' • ' + t.invoicedAt.toDate().toLocaleString() : ''}</div>
         ${t.invoiceNote ? `<div class="meta"><b style="color:var(--ink)">Invoice details:</b> ${esc(t.invoiceNote)}</div>` : ''}` : ''}
       <div class="row">
         ${t.status === 'pending' ? `<button class="green" data-act="done" data-id="${t.id}">${blocked ? 'Update report' : 'Mark done / report'}</button>` : ''}
@@ -1147,7 +1147,7 @@ function openModal(t, mode) {
   $('mNotes').value = t.workDescription || t.notes || '';
   $('mWork').value = t.workDone || ''; $('mStatus').value = t.status;
   $('mInvNo').value = t.invoiceNo || '';
-  $('mWarranty').checked = !!t.warranty; $('mInvNote').value = t.invoiceNote || '';
+  $('mWarranty').checked = !!t.warranty; $('mInvNote').value = t.invoiceNote || ''; syncWarranty();
   $('mNoAccess').checked = !!t.accessIssue; $('mAccessNote').value = t.accessNote || ''; syncAccess();
   $('mAssign').innerHTML = assignHtml(t.assignedTo || []);
   if (res) {
@@ -1181,6 +1181,9 @@ function accessFields(t, flagged, note) {
   return f;
 }
 
+function syncWarranty() { $('mInvHint').classList.toggle('hidden', !$('mWarranty').checked); }
+$('mWarranty').onchange = syncWarranty;
+
 $('mRemoveInv').onclick = async () => {
   if (!confirm('Remove the invoice mark from this job?')) return;
   try {
@@ -1194,10 +1197,11 @@ $('mSave').onclick = async () => {
   try {
     if (mode === 'invoice') {
       const no = $('mInvNo').value.trim();
-      if (!no) return $('mErr').textContent = 'Enter the invoice number.';
+      const war = $('mWarranty').checked;
+      if (!no && !war) return $('mErr').textContent = 'Enter the invoice number, or tick the warranty box if no invoice is needed.';
       await updateDoc(doc(db, 'tasks', editingId), {
         invoiced: true, invoiceNo: no, invoicedAt: serverTimestamp(), invoicedBy: me.uid,
-        warranty: $('mWarranty').checked, invoiceNote: $('mInvNote').value.trim()
+        warranty: war, invoiceNote: $('mInvNote').value.trim()
       });
       showToast('✅ Marked as invoiced');
     } else if (mode === 'reschedule') {
