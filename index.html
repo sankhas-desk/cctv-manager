@@ -173,6 +173,7 @@
   .badge.inv{background:var(--black);color:#fff}
   .badge.noinv{background:var(--red-soft);color:var(--red)}
   .badge.noaccess{background:var(--red);color:#fff}
+  .badge.warr{background:var(--green-soft);color:var(--green-dark);border:1px solid #bfe3cb}
   .badge.carried{background:#fff3e0;color:#b45309;border:1px solid #fcd9a8}
   .access-note{background:var(--red-soft);border:1px solid #f3c3c5;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px;color:#7a1014}
   .access-note .meta{color:#9a4a4d;margin-top:4px}
@@ -197,6 +198,7 @@
   .checks input{width:18px;height:18px;margin:0 10px 0 0;accent-color:var(--green)}
   .access-toggle label{background:var(--red-soft);border-color:#f3c3c5;color:#7a1014;font-weight:600}
   .access-toggle input{accent-color:var(--red)}
+  .warranty-toggle label{background:var(--green-soft);border-color:#bfe3cb;color:var(--green-dark);font-weight:600}
 
   /* ---------- Vehicle mileage ---------- */
   .milerow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -551,6 +553,11 @@
     <div id="invoiceFields" class="hidden">
       <label><b>Invoice number</b></label>
       <input id="mInvNo" placeholder="e.g. INV-1042">
+      <div class="checks warranty-toggle">
+        <label><input type="checkbox" id="mWarranty">This work was done within the warranty period</label>
+      </div>
+      <label>Other details (optional)</label>
+      <textarea id="mInvNote" rows="3" placeholder="e.g. Camera replaced under 1-year warranty, original invoice no..."></textarea>
     </div>
 
     <!-- admin: reschedule -->
@@ -598,7 +605,7 @@ const firebaseConfig = {
   };
 /* ============================================= */
 
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 document.querySelectorAll('.appVer').forEach(e => e.textContent = APP_VERSION);
 
 const app  = initializeApp(firebaseConfig);
@@ -890,6 +897,7 @@ function renderTasks() {
           ${isAdmin && isDone ? (t.invoiced
               ? '<span class="badge inv">Invoiced</span>'
               : '<span class="badge noinv">Not invoiced</span>') : ''}
+          ${isAdmin && isDone && t.invoiced && t.warranty ? '<span class="badge warr">In warranty</span>' : ''}
         </div>
       </div>
       ${t.phone ? `<div class="meta">Phone: <a href="tel:${esc(tel)}">${esc(t.phone)}</a></div>` : ''}
@@ -905,7 +913,8 @@ function renderTasks() {
         <div class="meta">Attended: ${esc((t.attendedBy || []).join(', '))}<br>
         Submitted by ${esc(t.completedByName)} • ${t.completedAt ? t.completedAt.toDate().toLocaleString() : ''}</div>` : ''}
       ${isAdmin && isDone && t.invoiced ? `
-        <div class="meta"><b style="color:var(--ink)">Invoice no:</b> ${esc(t.invoiceNo)}${t.invoicedAt ? ' • ' + t.invoicedAt.toDate().toLocaleString() : ''}</div>` : ''}
+        <div class="meta"><b style="color:var(--ink)">Invoice no:</b> ${esc(t.invoiceNo)}${t.invoicedAt ? ' • ' + t.invoicedAt.toDate().toLocaleString() : ''}</div>
+        ${t.invoiceNote ? `<div class="meta"><b style="color:var(--ink)">Invoice details:</b> ${esc(t.invoiceNote)}</div>` : ''}` : ''}
       <div class="row">
         ${t.status === 'pending' ? `<button class="green" data-act="done" data-id="${t.id}">${blocked ? 'Update report' : 'Mark done / report'}</button>` : ''}
         ${isAdmin && isDone ? `<button class="${t.invoiced ? 'grey' : 'primary'}" data-act="invoice" data-id="${t.id}">${t.invoiced ? 'Edit invoice' : 'Mark invoiced'}</button>` : ''}
@@ -1138,6 +1147,7 @@ function openModal(t, mode) {
   $('mNotes').value = t.workDescription || t.notes || '';
   $('mWork').value = t.workDone || ''; $('mStatus').value = t.status;
   $('mInvNo').value = t.invoiceNo || '';
+  $('mWarranty').checked = !!t.warranty; $('mInvNote').value = t.invoiceNote || '';
   $('mNoAccess').checked = !!t.accessIssue; $('mAccessNote').value = t.accessNote || ''; syncAccess();
   $('mAssign').innerHTML = assignHtml(t.assignedTo || []);
   if (res) {
@@ -1174,7 +1184,7 @@ function accessFields(t, flagged, note) {
 $('mRemoveInv').onclick = async () => {
   if (!confirm('Remove the invoice mark from this job?')) return;
   try {
-    await updateDoc(doc(db, 'tasks', editingId), { invoiced: false, invoiceNo: '', invoicedAt: null, invoicedBy: null });
+    await updateDoc(doc(db, 'tasks', editingId), { invoiced: false, invoiceNo: '', invoicedAt: null, invoicedBy: null, warranty: false, invoiceNote: '' });
     $('modal').classList.add('hidden');
   } catch (e) { $('mErr').textContent = 'Failed: ' + e.message; }
 };
@@ -1186,7 +1196,8 @@ $('mSave').onclick = async () => {
       const no = $('mInvNo').value.trim();
       if (!no) return $('mErr').textContent = 'Enter the invoice number.';
       await updateDoc(doc(db, 'tasks', editingId), {
-        invoiced: true, invoiceNo: no, invoicedAt: serverTimestamp(), invoicedBy: me.uid
+        invoiced: true, invoiceNo: no, invoicedAt: serverTimestamp(), invoicedBy: me.uid,
+        warranty: $('mWarranty').checked, invoiceNote: $('mInvNote').value.trim()
       });
       showToast('✅ Marked as invoiced');
     } else if (mode === 'reschedule') {
@@ -1228,7 +1239,7 @@ $('mSave').onclick = async () => {
       if (status === 'done' && t.status !== 'done') {
         data.completedAt = serverTimestamp(); data.completedBy = me.uid; data.completedByName = me.name;
       }
-      if (status === 'pending') { data.invoiced = false; data.invoiceNo = ''; data.invoicedAt = null; }
+      if (status === 'pending') { data.invoiced = false; data.invoiceNo = ''; data.invoicedAt = null; data.warranty = false; data.invoiceNote = ''; }
       await updateDoc(doc(db, 'tasks', editingId), data);
     } else {
       const t = tasks.find(x => x.id === editingId);
@@ -1290,10 +1301,10 @@ $('exportBtn').onclick = async () => {
   const s = await getDocs(query(collection(db, 'tasks'), where('date', '>=', from), where('date', '<=', to)));
   const rows = s.docs.map(d => d.data()).sort((a, b) => a.date.localeCompare(b.date));
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = ['Date,Customer Name,Location,Phone,Work Description,Status,Cannot Access,Access Issue,Access Reported By,Work Done,Attended By,Submitted By,Completed At,Invoiced,Invoice No']
+  const lines = ['Date,Customer Name,Location,Phone,Work Description,Status,Cannot Access,Access Issue,Access Reported By,Work Done,Attended By,Submitted By,Completed At,Invoiced,Invoice No,Under Warranty,Invoice Details']
     .concat(rows.map(r => [r.date, r.customerName || r.title, r.address || r.location, r.phone, r.workDescription || r.notes, r.status, r.accessIssue ? 'Yes' : 'No', r.accessNote, r.accessReportedByName, r.workDone, (r.attendedBy || []).join('; '),
       r.completedByName, r.completedAt ? r.completedAt.toDate().toLocaleString() : '',
-      r.invoiced ? 'Yes' : 'No', r.invoiceNo].map(q).join(',')));
+      r.invoiced ? 'Yes' : 'No', r.invoiceNo, r.invoiced && r.warranty ? 'Yes' : 'No', r.invoiceNote].map(q).join(',')));
 
   // vehicle mileage section (same period): one shared record per day
   const ms = await getDocs(query(collection(db, 'dailyMileage'), where('date', '>=', from), where('date', '<=', to)));
