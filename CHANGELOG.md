@@ -2,6 +2,20 @@
 
 All notable changes to Service Manager. Newest first.
 
+## [2.5] - 2026-12-17
+### Added
+- **Warranty tick and extra details when marking a job invoiced.** The *Mark invoiced* / *Edit invoice* box now has a checkbox, **"This work was done within the warranty period"**, and an optional **Other details** text box (for example the warranty terms or the original invoice number).
+- Invoiced job cards show a green **In warranty** badge when ticked, and the details under the invoice number.
+- The CSV export has two new columns after Invoice No: **Under Warranty** (Yes/No) and **Invoice Details**.
+
+### Changed
+- *Remove invoice mark*, and setting a job back to Pending, now also clear the warranty tick and the details.
+- The invoice number is still required, whether or not the warranty box is ticked.
+
+### Requires
+- Two new fields on `tasks`: `warranty` (true/false) and `invoiceNote` (text), written by the admin together with the invoice fields. If your `firestore.rules` list which fields an admin may write, add these two. No new collections.
+- Jobs invoiced before 2.5 have neither field and show as not under warranty with no details.
+
 ## [2.4] - 2026-12-06
 ### Added
 - **Separate job details when posting.** The admin's *Add jobs* form now has its own spaces for **Customer Name**, **Location**, **Phone Number** and **Work Description**, instead of a single title/notes box. Location and customer name are required; phone and work description are optional. The same four fields appear when editing a job.
